@@ -1,0 +1,430 @@
+/* ==========================================================================
+   «НИТИ ПАМЯТИ. ОБРАЗЫ ТРАДИЦИИ»
+   Интерактивный плакат — белорусские куклы-берегини
+   ========================================================================== */
+
+:root {
+  /* Палитра: лён, вышивка, графит, тёплое золото */
+  --linen:        #f2e9db;
+  --linen-soft:   #f7f0e5;
+  --card:         #fffcf7;
+  --ink:          #2e2a26;
+  --ink-soft:     #5f574d;
+  --red:          #9b2c26;
+  --red-deep:     #7a221d;
+  --gold:         #c2a04a;
+  --line:         rgba(122, 34, 29, 0.18);
+  --line-soft:    rgba(94, 78, 58, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(74, 58, 40, .08), 0 4px 12px rgba(74, 58, 40, .07);
+  --shadow-md: 0 4px 10px rgba(74, 58, 40, .10), 0 14px 34px rgba(74, 58, 40, .14);
+  --shadow-lg: 0 24px 70px rgba(40, 30, 18, .34);
+
+  --radius: 4px;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --dur: 240ms;
+
+  --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --font-text: "PT Sans", "Segoe UI", Tahoma, Arial, sans-serif;
+
+  /* Количество колонок плаката — единственный источник правды для сетки.
+     JS читает это значение и переставляет кукол под текущую раскладку. */
+  --cols: 7;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: clamp(16px, 1.05vw, 19px);
+  line-height: 1.6;
+  background-color: var(--linen);
+  /* Лёгкая текстура льняного полотна — чистый CSS, без внешних файлов */
+  background-image:
+    repeating-linear-gradient(0deg,  rgba(120, 100, 72, .05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120, 100, 72, .05) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 70% at 50% -12%, rgba(255, 252, 246, .95), rgba(255, 252, 246, 0) 62%);
+  background-attachment: scroll;
+}
+
+img { max-width: 100%; display: block; }
+
+.wrap {
+  width: 100%;
+  max-width: 1680px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--card);
+  color: var(--red-deep);
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.skip-link:focus { left: 12px; top: 12px; }
+
+/* --------------------------------------------------------------- орнамент */
+/* Рушниковый бордюр: один мотив-ромб, размноженный по горизонтали.        */
+
+.ornament {
+  height: 24px;
+  margin: clamp(14px, 2vw, 22px) auto;
+  max-width: 620px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24' viewBox='0 0 40 24'%3E%3Cg fill='none' stroke='%239b2c26' stroke-width='1.5' stroke-linejoin='miter'%3E%3Cpath d='M20 4 L31 12 L20 20 L9 12 Z'/%3E%3Cpath d='M0 12 L4 8 L8 12 L4 16 Z'/%3E%3Cpath d='M32 12 L36 8 L40 12 L36 16 Z'/%3E%3C/g%3E%3Cpath d='M20 9 L23 12 L20 15 L17 12 Z' fill='%23c2a04a'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+  opacity: .85;
+}
+.ornament--wide { max-width: 860px; }
+.ornament--small {
+  max-width: 200px;
+  margin: 14px 0;
+  height: 18px;
+  background-size: auto 18px;
+  opacity: .7;
+}
+
+/* ----------------------------------------------------------------- шапка */
+
+.header {
+  padding-top: clamp(26px, 4.5vw, 62px);
+  text-align: center;
+}
+
+.header__eyebrow {
+  margin: 0 0 clamp(8px, 1vw, 14px);
+  font-size: clamp(11px, 1vw, 14px);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.header__title { margin: 0; font-weight: 400; }
+
+.header__title-main {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(38px, 7.4vw, 96px);
+  line-height: 1.02;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--red-deep);
+}
+
+.header__title-sub {
+  display: block;
+  margin-top: clamp(4px, .8vw, 12px);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(17px, 2.5vw, 34px);
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.header__hint {
+  margin: 0;
+  font-size: clamp(13px, 1.1vw, 17px);
+  color: var(--ink-soft);
+}
+.header__hint-touch { display: none; }
+
+@media (hover: none) {
+  .header__hint-desktop { display: none; }
+  .header__hint-touch { display: inline; }
+}
+
+/* ---------------------------------------------------------------- плакат */
+
+.poster { padding: clamp(22px, 3.4vw, 48px) 0 clamp(28px, 4vw, 56px); }
+
+.poster__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 30px);
+  align-items: start;
+}
+
+.doll { margin: 0; min-width: 0; }
+
+.doll__btn {
+  display: block;
+  width: 100%;
+  padding: clamp(8px, .7vw, 14px);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.doll__frame {
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--linen-soft);
+}
+
+.doll__frame img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: transform var(--dur) var(--ease);
+}
+
+.doll__name {
+  display: block;
+  margin-top: clamp(8px, .8vw, 14px);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(16px, 1.35vw, 25px);
+  letter-spacing: .08em;
+  color: var(--red-deep);
+}
+
+.doll__btn:hover,
+.doll__btn:focus-visible {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--gold);
+}
+.doll__btn:hover .doll__frame img,
+.doll__btn:focus-visible .doll__frame img { transform: scale(1.045); }
+
+.doll__btn:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+.doll__btn:active { transform: translateY(-2px); }
+
+/* Текст карточки живёт в разметке: он же источник для модального окна
+   и он же остаётся читаемым, если JavaScript отключён (см. <noscript>). */
+.doll__text {
+  margin: 10px 2px 0;
+  font-size: .95em;
+  color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- подвал */
+
+.footer {
+  padding: clamp(10px, 2vw, 22px) 0 clamp(34px, 5vw, 64px);
+  text-align: center;
+}
+
+.footer__text {
+  margin: 0;
+  font-size: clamp(13px, 1.05vw, 17px);
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+/* -------------------------------------------------------- модальное окно */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2.5vw, 40px);
+}
+.modal[hidden] { display: none; }
+
+.modal__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(38, 28, 18, .66);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.modal__dialog {
+  position: relative;
+  width: min(980px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(18px, 2.4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: scale(.96) translateY(10px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.modal__dialog:focus { outline: none; }
+
+.modal.is-open .modal__overlay { opacity: 1; }
+.modal.is-open .modal__dialog { opacity: 1; transform: none; }
+
+.modal__close {
+  position: absolute;
+  top: clamp(8px, 1vw, 16px);
+  right: clamp(8px, 1vw, 16px);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  /* карточка может начинаться сразу с фотографии — крестику нужна подложка */
+  background: rgba(255, 252, 247, .86);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.modal__close svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; }
+.modal__close:hover { background: var(--linen); color: var(--red); }
+.modal__close:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+.modal__body {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  gap: clamp(18px, 2.6vw, 40px);
+  align-items: center;
+}
+
+.modal__figure {
+  max-width: 360px;
+  justify-self: center;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--linen-soft);
+  box-shadow: var(--shadow-sm);
+}
+.modal__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.modal__content { padding-right: clamp(0px, 2vw, 34px); }
+
+.modal__eyebrow {
+  margin: 0 0 6px;
+  font-size: clamp(11px, .9vw, 13px);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.modal__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 4vw, 58px);
+  line-height: 1.1;
+  letter-spacing: .04em;
+  color: var(--red-deep);
+}
+
+.modal__text {
+  margin: 0;
+  font-size: clamp(16px, 1.3vw, 23px);
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.modal__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: clamp(18px, 2.2vw, 32px);
+  padding-top: clamp(12px, 1.4vw, 20px);
+  border-top: 1px solid var(--line-soft);
+}
+
+.modal__arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--red-deep);
+  font: inherit;
+  font-size: clamp(14px, 1.05vw, 17px);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.modal__arrow svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.modal__arrow:hover { background: var(--linen); border-color: var(--gold); }
+.modal__arrow:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+.modal__counter {
+  margin: 0;
+  font-size: clamp(13px, 1vw, 16px);
+  letter-spacing: .14em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Блокировка прокрутки страницы под открытой карточкой */
+body.is-locked { overflow: hidden; }
+
+/* ------------------------------------------------------- адаптивная сетка */
+/* Раскладка кукол внутри каждой из этих сеток пересчитывается в script.js:
+   похожие между собой куклы никогда не попадают в соседние ячейки.        */
+
+@media (max-width: 1439px) { :root { --cols: 5; } }
+@media (max-width: 1149px) { :root { --cols: 4; } }
+@media (max-width: 879px)  { :root { --cols: 3; } }
+@media (max-width: 619px)  { :root { --cols: 2; } }
+@media (max-width: 359px)  { :root { --cols: 1; } }
+
+@media (max-width: 879px) {
+  .modal__body { grid-template-columns: minmax(0, 1fr); }
+  .modal__figure { max-width: 320px; margin-inline: auto; }
+  .modal__content { padding-right: 0; text-align: center; }
+  .modal__content .ornament--small { margin-inline: auto; }
+}
+
+@media (max-width: 479px) {
+  .modal__arrow span { display: none; }
+  .modal__arrow { padding: 8px 14px; }
+}
+
+/* -------------------------------------------------- уважение к настройкам */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .doll__btn:hover { transform: none; }
+  .doll__btn:hover .doll__frame img { transform: none; }
+}
+
+@media print {
+  .modal, .skip-link, .header__hint { display: none !important; }
+  body { background: #fff; }
+  .doll__text[hidden] { display: block; }
+}
